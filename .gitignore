@@ -8,58 +8,39 @@ dist/
 build/
 *.egg
 
-# Virtual environments
-venv/
-.venv/
+# Virtual environment
 backend/venv/
-backend/.venv/
 
-# Environment variables & secrets
+# Environment variables
 .env
-.env.*
 backend/.env
-backend/.env.*
-!backend/.env.example
-*.pem
-*.key
 
 # Database
 *.db
-*.db-journal
-*.sqlite
 *.sqlite3
 
-# Storage (large downloaded model files and weights)
-storage/whisper_models/**
-storage/piper_voices/**
-!storage/whisper_models/
-!storage/piper_voices/
+# Storage (large model files)
+storage/whisper_models/*
+storage/piper_voices/*
 !storage/whisper_models/.gitkeep
 !storage/piper_voices/.gitkeep
-*.onnx
-*.bin
 
-# Node & Frontend dependencies and builds
-node_modules/
+# Node
 frontend/node_modules/
 frontend/dist/
-frontend/.vite/
 
-# IDE & Editor files
+# IDE
 .vscode/
 .idea/
 *.swp
 *.swo
-*.sublime-*
 
-# OS files
+# OS
 .DS_Store
 Thumbs.db
-desktop.ini
 
-# Logs & testing
+# Logs
 *.log
 .pytest_cache/
 backend/.pytest_cache/
-.coverage
-htmlcov/
+
