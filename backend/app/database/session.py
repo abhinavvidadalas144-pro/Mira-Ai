@@ -33,16 +33,25 @@ def _get_async_url(url: str) -> str:
     Ensure asynchronous driver scheme for SQLite and PostgreSQL:
     - postgresql:// -> postgresql+asyncpg://
     - postgres:// -> postgresql+asyncpg://
+    - postgresql+psycopg:// -> postgresql+asyncpg://
+    - postgresql+psycopg2:// -> postgresql+asyncpg://
     - sqlite:/// -> sqlite+aiosqlite:///
+    - sqlite:// -> sqlite+aiosqlite://
     Also handles sslmode query parameter compatibility for asyncpg.
     """
     url = url.strip()
-    if url.startswith("postgres://"):
+    if url.startswith("postgresql+psycopg://"):
+        url = url.replace("postgresql+psycopg://", "postgresql+asyncpg://", 1)
+    elif url.startswith("postgresql+psycopg2://"):
+        url = url.replace("postgresql+psycopg2://", "postgresql+asyncpg://", 1)
+    elif url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql+asyncpg://", 1)
-    elif url.startswith("postgresql://"):
+    elif url.startswith("postgresql://") and not url.startswith("postgresql+asyncpg://"):
         url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
     elif url.startswith("sqlite:///"):
         url = url.replace("sqlite:///", "sqlite+aiosqlite:///", 1)
+    elif url.startswith("sqlite://") and not url.startswith("sqlite+aiosqlite://"):
+        url = url.replace("sqlite://", "sqlite+aiosqlite://", 1)
 
     # Convert sslmode= to ssl= for asyncpg compatibility
     if "postgresql+asyncpg://" in url and "sslmode=" in url:
