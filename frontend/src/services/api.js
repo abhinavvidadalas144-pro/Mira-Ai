@@ -3,21 +3,11 @@
  * Centralized fetch client handling JWT authentication and error normalizations.
  */
 
-/**
- * Base URL resolution:
- * In production (e.g. Vercel), uses VITE_API_URL (e.g. 'https://mira-ai-xe8n.onrender.com').
- * In local development, defaults to '/api' which uses the Vite dev proxy.
- */
-const getBaseUrl = () => {
-  const envUrl = import.meta.env?.VITE_API_URL?.trim();
-  if (!envUrl) {
-    return '/api';
-  }
-  const cleanUrl = envUrl.replace(/\/+$/, '');
-  return cleanUrl.endsWith('/api') ? cleanUrl : `${cleanUrl}/api`;
-};
-
-const BASE_URL = getBaseUrl();
+const API_URL = (import.meta.env?.VITE_API_URL || '')
+  .trim()
+  .replace(/\/+$/, '')
+  .replace(/\/api$/, '');
+const BASE_URL = `${API_URL}/api`;
 
 /**
  * Helper to retrieve stored auth token
