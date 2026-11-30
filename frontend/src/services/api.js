@@ -3,7 +3,21 @@
  * Centralized fetch client handling JWT authentication and error normalizations.
  */
 
-const BASE_URL = '/api';
+/**
+ * Base URL resolution:
+ * In production (e.g. Vercel), uses VITE_API_URL (e.g. 'https://mira-ai-xe8n.onrender.com').
+ * In local development, defaults to '/api' which uses the Vite dev proxy.
+ */
+const getBaseUrl = () => {
+  const envUrl = import.meta.env?.VITE_API_URL?.trim();
+  if (!envUrl) {
+    return '/api';
+  }
+  const cleanUrl = envUrl.replace(/\/+$/, '');
+  return cleanUrl.endsWith('/api') ? cleanUrl : `${cleanUrl}/api`;
+};
+
+const BASE_URL = getBaseUrl();
 
 /**
  * Helper to retrieve stored auth token
@@ -34,7 +48,8 @@ async function request(endpoint, options = {}) {
     ...options.headers,
   };
 
-  const response = await fetch(`${BASE_URL}${endpoint}`, {
+  const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const response = await fetch(`${BASE_URL}${cleanEndpoint}`, {
     ...options,
     headers,
   });
@@ -60,7 +75,8 @@ async function requestMultipart(endpoint, formData) {
   const token = getStoredToken();
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
-  const response = await fetch(`${BASE_URL}${endpoint}`, {
+  const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const response = await fetch(`${BASE_URL}${cleanEndpoint}`, {
     method: 'POST',
     headers,
     body: formData,

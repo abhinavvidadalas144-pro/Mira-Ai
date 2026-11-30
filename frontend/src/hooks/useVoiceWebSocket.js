@@ -5,6 +5,61 @@
  */
 import { useState, useRef, useEffect, useCallback } from 'react';
 
+/**
+ * Resolves the Voice WebSocket URL.
+ * Priority:
+ * 1. import.meta.env.VITE_WS_URL (e.g. 'wss://mira-ai-xe8n.onrender.com')
+ * 2. Derived from import.meta.env.VITE_API_URL
+ * 3. Local development fallback via Vite proxy (window.location.host /ws/voice)
+ */
+function getVoiceWebSocketUrl(token) {
+  const envWsUrl = import.meta.env?.VITE_WS_URL?.trim();
+  const envApiUrl = import.meta.env?.VITE_API_URL?.trim();
+
+  let targetUrl = '';
+
+  if (envWsUrl) {
+    targetUrl = envWsUrl;
+    if (targetUrl.startsWith('https://')) {
+      targetUrl = targetUrl.replace(/^https:\/\//, 'wss://');
+    } else if (targetUrl.startsWith('http://')) {
+      targetUrl = targetUrl.replace(/^http:\/\//, 'ws://');
+    }
+    // In production HTTPS, enforce secure WebSockets (WSS)
+    if (typeof window !== 'undefined' && window.location.protocol === 'https:' && targetUrl.startsWith('ws://')) {
+      targetUrl = targetUrl.replace(/^ws:\/\//, 'wss://');
+    }
+  } else if (envApiUrl && (envApiUrl.startsWith('http://') || envApiUrl.startsWith('https://'))) {
+    // Derive WebSocket endpoint from VITE_API_URL if VITE_WS_URL is unset
+    const cleanApi = envApiUrl.replace(/\/api\/?$/, '').replace(/\/+$/, '');
+    if (cleanApi.startsWith('https://')) {
+      targetUrl = cleanApi.replace(/^https:\/\//, 'wss://');
+    } else {
+      const isHttps = typeof window !== 'undefined' && window.location.protocol === 'https:';
+      targetUrl = isHttps
+        ? cleanApi.replace(/^http:\/\//, 'wss://')
+        : cleanApi.replace(/^http:\/\//, 'ws://');
+    }
+  }
+
+  if (targetUrl) {
+    let clean = targetUrl.replace(/\/+$/, '');
+    if (!clean.endsWith('/ws/voice')) {
+      if (clean.endsWith('/ws')) {
+        clean = `${clean}/voice`;
+      } else {
+        clean = `${clean}/ws/voice`;
+      }
+    }
+    return `${clean}?token=${encodeURIComponent(token)}`;
+  }
+
+  // Local development default using Vite's /ws proxy
+  const protocol = typeof window !== 'undefined' && window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const host = typeof window !== 'undefined' ? window.location.host : 'localhost:5173';
+  return `${protocol}//${host}/ws/voice?token=${encodeURIComponent(token)}`;
+}
+
 export function useVoiceWebSocket({
   token,
   onTranscript,
@@ -30,8 +85,7 @@ export function useVoiceWebSocket({
     let isUnmounted = false;
 
     function connect() {
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.host}/ws/voice?token=${token}`;
+      const wsUrl = getVoiceWebSocketUrl(token);
 
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
