@@ -2,14 +2,17 @@
 MIRA Backend - Database Session and Initialization
 Supports SQLite (local development) and PostgreSQL / Supabase (production) via asyncpg.
 """
+from __future__ import annotations
+
 import logging
-from typing import Optional
+from collections.abc import AsyncGenerator
+
 from sqlalchemy import event
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
-    create_async_engine,
     async_sessionmaker,
+    create_async_engine,
 )
 from sqlalchemy.orm import DeclarativeBase
 
@@ -20,12 +23,11 @@ logger = logging.getLogger("mira.database")
 
 class Base(DeclarativeBase):
     """SQLAlchemy declarative base for all models."""
-    pass
 
 
 # Engine and session factory (initialized lazily)
-_engine: Optional[AsyncEngine] = None
-_async_session_factory: Optional[async_sessionmaker[AsyncSession]] = None
+_engine: AsyncEngine | None = None
+_async_session_factory: async_sessionmaker[AsyncSession] | None = None
 
 
 def _get_async_url(url: str) -> str:
@@ -109,8 +111,8 @@ def get_session_factory() -> async_sessionmaker[AsyncSession]:
     return _async_session_factory
 
 
-async def get_db() -> AsyncSession:
-    """Dependency: yield a database session."""
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
+    """Dependency: yield an async database session."""
     factory = get_session_factory()
     async with factory() as session:
         try:
@@ -123,15 +125,15 @@ async def get_db() -> AsyncSession:
             await session.close()
 
 
-async def init_db():
+async def init_db() -> None:
     """Create all database tables safely without dropping existing data."""
     try:
         engine = get_engine()
         async with engine.begin() as conn:
             # Import all models to ensure registration with Base.metadata
-            from app.models import User, UserApiKey, Conversation, Message  # noqa: F401
+            from app.models import Conversation, Message, User, UserApiKey  # noqa: F401
             await conn.run_sync(Base.metadata.create_all)
         logger.info("Database tables initialized successfully (users, user_api_keys, conversations, messages)")
-    except Exception as exc:
-        logger.error(f"Failed to initialize database tables: {exc}", exc_info=True)
+    except Exception:
+        logger.exception("Failed to initialize database tables")
         raise
