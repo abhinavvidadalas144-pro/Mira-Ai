@@ -1,0 +1,32 @@
+# ============================================
+# MIRA Backend - Python Dependencies
+# ============================================
+fastapi>=0.115.0
+uvicorn>=0.34.0
+pydantic>=2.9.0
+pydantic-settings>=2.7.0
+email-validator>=2.0.0
+python-dotenv>=1.0.0
+
+# Database
+sqlalchemy>=2.0.0
+aiosqlite>=0.20.0
+greenlet>=3.0.0
+
+# Authentication & Security
+pyjwt>=2.9.0
+bcrypt>=4.2.0
+python-multipart>=0.0.20
+cryptography>=44.0.0
+
+# HTTP client for AI providers
+httpx>=0.28.0
+
+# Audio processing & Speech
+numpy>=2.0.0
+soundfile>=0.14.0
+av>=11.0.0,<14.0.0
+faster-whisper>=1.2.0
+
+# Piper TTS (Phase 6)
+piper-tts>=1.2.0
