@@ -3,7 +3,8 @@
  * Centralized fetch client handling JWT authentication and error normalizations.
  */
 
-const BASE_URL = '/api';
+const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const BASE_URL = `${API_URL}/api`;
 
 /**
  * Helper to retrieve stored auth token

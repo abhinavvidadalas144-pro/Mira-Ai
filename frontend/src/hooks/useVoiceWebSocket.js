@@ -30,8 +30,12 @@ export function useVoiceWebSocket({
     let isUnmounted = false;
 
     function connect() {
+      const envWsBase = (import.meta.env.VITE_WS_URL || import.meta.env.VITE_API_URL || '')
+        .replace(/\/+$/, '')
+        .replace(/^http/, 'ws');
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.host}/ws/voice?token=${token}`;
+      const wsBase = envWsBase || `${protocol}//${window.location.host}`;
+      const wsUrl = `${wsBase}/ws/voice?token=${token}`;
 
       const ws = new WebSocket(wsUrl);
       wsRef.current = ws;
